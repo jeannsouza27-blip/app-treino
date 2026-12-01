@@ -1485,6 +1485,77 @@
             transform: translateX(-50%) translateY(0);
         }
 
+        .toast-action {
+            margin-left: 12px;
+            padding: 0.3rem 0.7rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: transparent;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* ===== Adiar treino ===== */
+        .btn-postpone {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 44px;
+            margin-top: 0.75rem;
+            padding: 0 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text-secondary);
+            font-size: var(--fs-small);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-postpone:hover { background: var(--surface-1); }
+
+        .postponed-note {
+            margin-top: 0.75rem;
+            padding: 0.7rem 0.85rem;
+            border-radius: 12px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: var(--text-secondary);
+            font-size: var(--fs-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .postponed-note button {
+            flex-shrink: 0;
+            min-height: 36px;
+            padding: 0 0.75rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: var(--fs-small);
+            cursor: pointer;
+        }
+
+        .week-row.is-postponed { background: #f1f5f9; border-color: #cbd5e1; border-style: dashed; }
+        .week-row.is-postponed .week-badge { background: #e2e8f0; color: #475569; }
+
+        .postpone-warning {
+            margin-top: 0.75rem;
+            padding: 0.65rem 0.8rem;
+            border-radius: 10px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+            font-size: var(--fs-small);
+        }
+
         /* ===== Workout history (Progress tab) ===== */
         .history-summary-grid {
             display: grid;
@@ -1854,6 +1925,16 @@
         </div>
     </div>
 
+    <div id="postponeModal" class="modal" onclick="if(event.target === this) app.closePostponeModal()">
+        <div class="modal-content">
+            <h2 class="modal-title">⏭️ Adiar treino</h2>
+            <p class="modal-subtitle" id="postponeText"></p>
+            <div id="postponeWarning"></div>
+            <button class="btn btn-primary" onclick="app.confirmPostpone()" style="margin-top: 1rem;">Confirmar</button>
+            <button class="btn" onclick="app.closePostponeModal()" style="margin-top: 8px;">Cancelar</button>
+        </div>
+    </div>
+
     <div id="adminExercisesModal" class="modal" onclick="if(event.target === this) app.closeAdminExercisesPanel()">
         <div class="modal-content" style="max-width: 480px;">
             <h2 class="modal-title">Gerenciar exercícios</h2>
@@ -1967,8 +2048,8 @@
                         difficulty: 'Definição 40 dias',
                         exercises: [
                             { name: 'Supino Reto', sets: 4, reps: '6-8', rest: '2-3 min' },
-                            { name: 'Desenvolvimento', sets: 4, reps: '6-8', rest: '2 min', note: 'Desenvolvimento militar' },
                             { name: 'Supino Inclinado', sets: 3, reps: '8-10', rest: '90s', note: 'Com halteres' },
+                            { name: 'Desenvolvimento', sets: 4, reps: '6-8', rest: '2 min', note: 'Desenvolvimento militar' },
                             { name: 'Elevação Lateral', sets: 3, reps: '12-15', rest: '45s', note: 'Última série: tire peso e continue sem parar' },
                             { name: 'Tríceps Testa', sets: 3, reps: '8-10', rest: '75s' },
                             { name: 'Tríceps Corda', sets: 2, reps: '12-15', rest: '45s' },
@@ -2000,8 +2081,8 @@
                         difficulty: 'Definição 40 dias',
                         exercises: [
                             { name: 'Agachamento Livre', sets: 4, reps: '5-8', rest: '3 min' },
-                            { name: 'Terra Romeno', sets: 4, reps: '6-8', rest: '2-3 min' },
                             { name: 'Leg Press', sets: 3, reps: '10', rest: '90s' },
+                            { name: 'Terra Romeno', sets: 4, reps: '6-8', rest: '2-3 min' },
                             { name: 'Mesa Flexora', sets: 3, reps: '10-12', rest: '60s' },
                             { name: 'Panturrilha em Pé', sets: 4, reps: '8-12', rest: '60s' },
                             { name: 'Abdominal na Polia', sets: 3, reps: '10-12', rest: '60s' }
@@ -2016,8 +2097,8 @@
                         exercises: [
                             { name: 'Supino com Halteres', sets: 4, reps: '6-8', rest: '2 min' },
                             { name: 'Barra Fixa ou Puxada Neutra', sets: 4, reps: '6-8', rest: '2 min', note: 'Na barra sem lastro, registre peso 0' },
-                            { name: 'Desenvolvimento com Halteres', sets: 3, reps: '8-10', rest: '90s' },
                             { name: 'Remada Baixa no Cabo', sets: 3, reps: '8-10', rest: '90s' },
+                            { name: 'Desenvolvimento com Halteres', sets: 3, reps: '8-10', rest: '90s' },
                             { name: 'Bi-set: Rosca Alternada + Tríceps Francês', sets: 2, reps: '10-12 cada', rest: '60s', note: 'Faça a rosca e emende o tríceps, sem pausa' },
                             { name: 'Abdominal Infra', sets: 3, reps: '12-15', rest: '0', note: 'Circuito de core: faça os 3 em sequência. 3 voltas, 60s no fim da volta' },
                             { name: 'Prancha', sets: 3, reps: '45-60s', rest: '0' },
@@ -2034,8 +2115,8 @@
                         exercises: [
                             { name: 'Agachamento Goblet', sets: 3, reps: '12', rest: 'até 15s', note: 'Circuito: no máximo 15s entre os exercícios. Sem 1: 3 voltas, 75s de descanso • Sem 2: 3 voltas, 60s • Sem 3: 4 voltas, 60s • Sem 4-5: 4 voltas, 45s' },
                             { name: 'Afundo Andando', sets: 3, reps: '10 por perna', rest: 'até 15s' },
-                            { name: 'Stiff com Halteres', sets: 3, reps: '12', rest: 'até 15s' },
                             { name: 'Cadeira Extensora', sets: 3, reps: '15', rest: 'até 15s' },
+                            { name: 'Stiff com Halteres', sets: 3, reps: '12', rest: 'até 15s' },
                             { name: 'Mesa Flexora', sets: 3, reps: '15', rest: 'até 15s' },
                             { name: 'Elevação Pélvica', sets: 3, reps: '12', rest: 'até 15s' },
                             { name: 'Kettlebell Swing', sets: 3, reps: '15', rest: 'até 15s' },
@@ -3041,10 +3122,37 @@
                     if (!Array.isArray(parsed) || !parsed.length) return this.defaultPrograms;
                     // Plano de definição: adiciona os dias que ainda não existem nos programas salvos
                     const missing = this.defaultPrograms.filter(p => !parsed.some(m => m.id === p.id));
+                    this.migrateExerciseOrder(parsed);
                     return [...missing.filter(p => p.id.startsWith('def_')), ...parsed, ...missing.filter(p => !p.id.startsWith('def_'))];
                 } catch (error) {
                     return this.defaultPrograms;
                 }
+            }
+
+            // Uma vez só: reordena os dias salvos no aparelho por grupo muscular (peito → costas → ombro →
+            // bíceps → tríceps → pernas → core → cardio). Mantém os objetos (séries, notas, edições);
+            // exercícios criados pelo usuário ficam no fim, na ordem em que estavam. Registros usam o nome, não a posição.
+            migrateExerciseOrder(programs) {
+                const KEY = 'meuTreino_order_v2';
+                if (localStorage.getItem(KEY)) return;
+                const order = {
+                    def_push: ['Supino Reto', 'Supino Inclinado', 'Desenvolvimento', 'Elevação Lateral', 'Tríceps Testa', 'Tríceps Corda', 'Cardio Moderado'],
+                    def_pernas: ['Agachamento Livre', 'Leg Press', 'Terra Romeno', 'Mesa Flexora', 'Panturrilha em Pé', 'Abdominal na Polia'],
+                    def_sup_forca: ['Supino com Halteres', 'Barra Fixa ou Puxada Neutra', 'Remada Baixa no Cabo', 'Desenvolvimento com Halteres', 'Bi-set: Rosca Alternada + Tríceps Francês', 'Abdominal Infra', 'Prancha', 'Russian Twist', 'Cardio Moderado'],
+                    def_inf_metab: ['Agachamento Goblet', 'Afundo Andando', 'Cadeira Extensora', 'Stiff com Halteres', 'Mesa Flexora', 'Elevação Pélvica', 'Kettlebell Swing', 'Prancha', 'Cardio Moderado']
+                };
+                let changed = false;
+                programs.forEach(p => {
+                    const wanted = order[p.id];
+                    if (!wanted || !Array.isArray(p.exercises)) return;
+                    // Exercício criado pelo usuário: fica antes do cardio (cardio é sempre o último)
+                    const cardioAt = wanted.indexOf('Cardio Moderado');
+                    const rank = ex => { const i = wanted.indexOf(ex.name); return i !== -1 ? i : (cardioAt !== -1 ? cardioAt - 0.5 : wanted.length); };
+                    const sorted = p.exercises.map((ex, i) => ({ ex, i })).sort((a, b) => rank(a.ex) - rank(b.ex) || a.i - b.i).map(x => x.ex);
+                    if (sorted.some((ex, i) => ex !== p.exercises[i])) { p.exercises = sorted; changed = true; }
+                });
+                if (changed) localStorage.setItem('meuTreino_programs', JSON.stringify(programs));
+                localStorage.setItem(KEY, '1');
             }
 
             savePrograms() {
@@ -3783,11 +3891,15 @@
                 const profile = this.state.profile || {};
                 const currentProgram = this.getCurrentWorkoutProgramId();
                 const currentProgramData = this.programs.find(p => p.id === currentProgram) || this.programs[0];
-                const currentWorkoutLabel = currentProgramData ? currentProgramData.name : 'Treino do dia';
+                // Dia real + treino (após um adiamento, o treino de segunda pode cair na terça)
+                const currentWorkoutLabel = currentProgramData
+                    ? (currentProgramData.id.startsWith('def_') ? `${this.dayLabel(new Date())} • ${this.splitProgramName(currentProgramData.name)[1]}` : currentProgramData.name)
+                    : 'Treino do dia';
                 const streak = this.getStreak();
                 const todayKey = this.getTodayKey();
                 const todayDone = this.getWeekLog()[todayKey];
-                const isRestToday = currentProgram === 'def_descanso';
+                const postponedToday = this.isPostponedDate(new Date());
+                const isRestToday = currentProgram === 'def_descanso' || postponedToday;
                 const gorduraMeta = this.gorduraMeta;
                 const gorduraAtual = Number(profile.gordura || this.baselineAssessment.pgc);
                 const objetivoTexto = profile.objetivo === 'hipertrofia' ? 'ganho de massa e definição' : 'recomposição corporal';
@@ -3833,7 +3945,7 @@
 
                     <div class="workout-card" style="margin-top: 1rem;">
                         <div class="exercise-title">Treino do dia</div>
-                        <div style="margin-top: 0.75rem; font-size: var(--fs-body); font-weight: 700; color: var(--text-primary);">${currentWorkoutLabel}</div>
+                        <div style="margin-top: 0.75rem; font-size: var(--fs-body); font-weight: 700; color: var(--text-primary);">${postponedToday ? '⏭️ Adiado para amanhã: ' + (this.splitProgramName(currentWorkoutLabel)[1] || currentWorkoutLabel) : currentWorkoutLabel}</div>
                         <div style="margin-top: 0.35rem; color: var(--text-secondary); font-size: var(--fs-small);">Objetivo: ${objetivoTexto}</div>
                         <button class="btn btn-primary" onclick="app.switchTab('workout')" style="margin-top: 0.9rem;">Abrir treino</button>
                         ${isRestToday ? '' : todayDone
@@ -3861,7 +3973,15 @@
             getCurrentWorkoutProgramId() {
                 const daysSince = this.getDaysSinceStart();
                 // Plano de definição 40 dias: treino definido pelo dia da semana (0 = domingo)
-                const id = this.getWeekdayProgramId(new Date().getDay());
+                const today = new Date();
+                today.setHours(12, 0, 0, 0);
+                let id = this.getProgramIdForDate(today);
+                // Hoje adiado: o treino do dia passa a ser o de amanhã
+                if (id === this.POSTPONED) {
+                    const tomorrow = new Date(today);
+                    tomorrow.setDate(today.getDate() + 1);
+                    id = this.getProgramIdForDate(tomorrow);
+                }
                 return this.programs.some(p => p.id === id) ? id : (daysSince % 2 === 0 ? 'fullbody' : 'fullbodyB');
             }
 
@@ -4037,13 +4157,23 @@
                     return;
                 }
 
-                const daysSince = this.getDaysSinceStart();
-                const shouldChange = daysSince >= 40;
-                // Dia 1 = data de início; 40 dias ≈ 6 semanas
-                const cycleDay = Math.min(Math.max(daysSince + 1, 1), 40);
+                // Dia 1 = data de início; 40 dias ≈ 6 semanas. Dias adiados não contam.
+                const shouldChange = this.getCycleDayRaw() > 40;
+                const cycleDay = this.getCycleDay();
                 const cycleWeek = Math.min(Math.floor((cycleDay - 1) / 7) + 1, 6);
                 const deload = this.isDeloadWeek(cycleWeek);
-                const [dayName, workoutName] = program.name.includes(' • ') ? program.name.split(' • ') : ['', program.name];
+                const [programDay, workoutName] = this.splitProgramName(program.name);
+                const now = new Date();
+                now.setHours(12, 0, 0, 0);
+                const todaySlot = this.getProgramIdForDate(now);
+                const isToday = program.id === this.getCurrentWorkoutProgramId();
+                const postponedToday = isToday && todaySlot === this.POSTPONED;
+                // Dia real da semana (o treino pode ter sido empurrado de outro dia)
+                const dayName = isToday && programDay ? this.dayLabel(now) : programDay;
+                const tomorrow = new Date(now);
+                tomorrow.setDate(now.getDate() + 1);
+                const canPostpone = isToday && !postponedToday && todaySlot !== 'def_descanso' && !this.getWeekLog()[this.getTodayKey()];
+                const canUndoPostpone = postponedToday && this.getPostponeLog().slice(-1)[0]?.date === this.getTodayKey();
                 const isCompleted = this.state.completedWorkouts?.[program.id];
                 const completionTitle = `Parabéns Jeann! ${program.name} concluído.`;
 
@@ -4066,6 +4196,12 @@
                         </div>
                         <h2 class="today-title">${workoutName}</h2>
                         ${program.desc ? `<p class="today-desc">${program.desc}</p>` : ''}
+                        ${canPostpone ? '<button class="btn-postpone" onclick="app.openPostponeModal()">⏭️ Adiar para amanhã</button>' : ''}
+                        ${postponedToday ? `
+                            <div class="postponed-note">
+                                <span>⏭️ Treino de hoje adiado. Fica para ${this.dayLabel(tomorrow)}.</span>
+                                ${canUndoPostpone ? '<button onclick="app.undoPostpone()">Desfazer</button>' : ''}
+                            </div>` : ''}
                         <div class="progress-bar" role="progressbar" aria-label="Progresso do ciclo de 40 dias" aria-valuemin="1" aria-valuemax="40" aria-valuenow="${cycleDay}">
                             <div class="progress-fill" style="width: ${(cycleDay / 40) * 100}%"></div>
                         </div>
@@ -4081,6 +4217,13 @@
                             <div class="alert-text">Amanhã o app mostra automaticamente o treino do próximo dia.</div>
                         </div>
                     `;
+                }
+
+                // Dia adiado: sem registro de séries hoje (elas iriam para a data errada)
+                if (postponedToday) {
+                    html += `<p style="color: var(--text-secondary); text-align: center; padding: 1.5rem 1rem;">Descanse hoje. Os ${program.exercises.length} exercícios de ${workoutName} aparecem aqui ${this.dayLabel(tomorrow).toLowerCase()}.</p>`;
+                    document.getElementById('workoutContent').innerHTML = html;
+                    return;
                 }
 
                 if (!program.exercises.length) {
@@ -4257,13 +4400,22 @@
                 }
             }
 
-            showToast(message) {
+            // action opcional: { label, fn } vira um botão no aviso (ex.: "Desfazer"), que fica mais tempo na tela
+            showToast(message, action) {
                 const existing = document.querySelector('.toast');
                 if (existing) existing.remove();
 
                 const toast = document.createElement('div');
                 toast.className = 'toast';
+                toast.setAttribute('role', 'status');
                 toast.textContent = message;
+                if (action) {
+                    const btn = document.createElement('button');
+                    btn.className = 'toast-action';
+                    btn.textContent = action.label;
+                    btn.onclick = () => { toast.remove(); action.fn(); };
+                    toast.appendChild(btn);
+                }
                 document.body.appendChild(toast);
 
                 requestAnimationFrame(() => toast.classList.add('show'));
@@ -4271,7 +4423,7 @@
                 setTimeout(() => {
                     toast.classList.remove('show');
                     setTimeout(() => toast.remove(), 300);
-                }, 2600);
+                }, action ? 6000 : 2600);
             }
 
             openFinishWorkoutModal() {
@@ -4339,6 +4491,146 @@
                 return ['def_descanso', 'def_push', 'def_pull', 'def_pernas', 'def_sup_forca', 'def_inf_metab', 'def_sup_metab'][dow];
             }
 
+            // ===== Cronograma com adiamentos =====
+            // Cada semana (segunda → domingo) tem 7 posições. Adiar põe '__adiado__' no dia e empurra
+            // os treinos seguintes até o próximo descanso, que é ocupado. Só semanas alteradas ficam salvas.
+            get POSTPONED() { return '__adiado__'; }
+
+            getWeekKey(d) {
+                const monday = new Date(d);
+                monday.setHours(12, 0, 0, 0);
+                monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+                return this.dateKey(monday);
+            }
+
+            getWeekSlots(d) {
+                const saved = this.state.schedule?.[this.getWeekKey(d)];
+                if (Array.isArray(saved) && saved.length === 7) return [...saved];
+                return [1, 2, 3, 4, 5, 6, 0].map(dow => this.getWeekdayProgramId(dow));
+            }
+
+            getProgramIdForDate(d) {
+                return this.getWeekSlots(d)[(d.getDay() + 6) % 7];
+            }
+
+            isPostponedDate(d) {
+                return this.getProgramIdForDate(d) === this.POSTPONED;
+            }
+
+            getPostponeLog() {
+                if (!Array.isArray(this.state.postponeLog)) this.state.postponeLog = [];
+                return this.state.postponeLog;
+            }
+
+            // Dia do ciclo: dias adiados antes de hoje não contam (o dia adiado continua sendo o mesmo Dia N)
+            getCycleDayRaw() {
+                const todayKey = this.getTodayKey();
+                const start = this.state.startDate || todayKey;
+                const postponed = this.getPostponeLog().filter(p => p.date >= start && p.date < todayKey).length;
+                return this.getDaysSinceStart() + 1 - postponed;
+            }
+
+            getCycleDay() {
+                return Math.min(Math.max(this.getCycleDayRaw(), 1), 40);
+            }
+
+            // Pode adiar hoje? Retorna o plano do adiamento ou { error }
+            getPostponePlan() {
+                const today = new Date();
+                today.setHours(12, 0, 0, 0);
+                const slots = this.getWeekSlots(today);
+                const index = (today.getDay() + 6) % 7;
+                const programId = slots[index];
+                if (programId === this.POSTPONED || programId === 'def_descanso') return { error: 'Hoje não há treino para adiar.' };
+                if (this.getWeekLog()[this.getTodayKey()]) return { error: 'O treino de hoje já foi concluído.' };
+                const restIndex = slots.findIndex((id, i) => i > index && id === 'def_descanso');
+                if (restIndex === -1) return { error: 'Esta semana não tem mais dia de descanso livre para encaixar o treino.' };
+                const tomorrow = new Date(today);
+                tomorrow.setDate(today.getDate() + 1);
+                return { today, tomorrow, slots, index, restIndex, programId };
+            }
+
+            dayLabel(d) {
+                return ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][d.getDay()];
+            }
+
+            getTodayLogKeys(programId, dayKey = this.state.currentDay) {
+                return Object.keys(this.state.workoutLog || {})
+                    .filter(k => k.startsWith(`${programId}_`) && k.endsWith(`_${dayKey}`) && this.state.workoutLog[k]?.length);
+            }
+
+            openPostponeModal() {
+                const plan = this.getPostponePlan();
+                if (plan.error) { alert(plan.error); return; }
+                const program = this.programs.find(p => p.id === plan.programId);
+                const workout = this.splitProgramName(program?.name)[1] || 'treino';
+                document.getElementById('postponeText').textContent =
+                    `Passar o treino de ${this.dayLabel(plan.today)} (${workout}) para ${this.dayLabel(plan.tomorrow)}?`;
+                const hasRecords = this.getTodayLogKeys(plan.programId).length > 0;
+                document.getElementById('postponeWarning').innerHTML = hasRecords
+                    ? '<div class="postpone-warning">Você já registrou séries hoje. Quer adiar mesmo assim? Os registros vão junto com o treino.</div>'
+                    : '';
+                document.getElementById('postponeModal').classList.add('active');
+            }
+
+            closePostponeModal() {
+                document.getElementById('postponeModal').classList.remove('active');
+            }
+
+            confirmPostpone() {
+                this.closePostponeModal();
+                const plan = this.getPostponePlan();
+                if (plan.error) { alert(plan.error); return; }
+                const { today, tomorrow, slots, index, restIndex, programId } = plan;
+                const next = [...slots];
+                next.splice(restIndex, 1);              // o descanso é ocupado
+                next.splice(index, 0, this.POSTPONED);  // hoje vira "Adiado"; o resto anda 1 dia
+                const weekKey = this.getWeekKey(today);
+                if (!this.state.schedule || typeof this.state.schedule !== 'object') this.state.schedule = {};
+                this.state.schedule[weekKey] = next;
+
+                // Séries já registradas acompanham o treino para amanhã
+                const todayKey = this.dateKey(today);
+                const tomorrowKey = this.dateKey(tomorrow);
+                const movedKeys = this.getTodayLogKeys(programId, todayKey).map(oldKey => {
+                    const newKey = oldKey.slice(0, -todayKey.length) + tomorrowKey;
+                    this.state.workoutLog[newKey] = [...(this.state.workoutLog[newKey] || []), ...this.state.workoutLog[oldKey]];
+                    delete this.state.workoutLog[oldKey];
+                    return [oldKey, newKey];
+                });
+
+                this.getPostponeLog().push({ date: todayKey, weekKey, programId, prevSlots: slots, movedKeys });
+                this.state.selectedProgram = this.getCurrentWorkoutProgramId();
+                this.saveState();
+                this.renderAfterScheduleChange();
+                this.showToast(`Treino movido para ${this.dayLabel(tomorrow)} ✅`, { label: 'Desfazer', fn: () => this.undoPostpone() });
+            }
+
+            // Desfaz o adiamento feito hoje (o último)
+            undoPostpone() {
+                const log = this.getPostponeLog();
+                const last = log[log.length - 1];
+                if (!last || last.date !== this.getTodayKey()) return;
+                this.state.schedule[last.weekKey] = last.prevSlots;
+                (last.movedKeys || []).forEach(([oldKey, newKey]) => {
+                    if (this.state.workoutLog[newKey]) {
+                        this.state.workoutLog[oldKey] = this.state.workoutLog[newKey];
+                        delete this.state.workoutLog[newKey];
+                    }
+                });
+                log.pop();
+                this.state.selectedProgram = this.getCurrentWorkoutProgramId();
+                this.saveState();
+                this.renderAfterScheduleChange();
+                this.showToast('Adiamento desfeito');
+            }
+
+            renderAfterScheduleChange() {
+                this.renderPrograms();
+                this.renderWorkout();
+                this.renderProgress();
+            }
+
             dateKey(d) {
                 return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
             }
@@ -4374,8 +4666,9 @@
                 if (!log[this.dateKey(d)]) d.setDate(d.getDate() - 1);
                 for (let i = 0; i < 400; i++) {
                     const key = this.dateKey(d);
+                    const slot = this.getProgramIdForDate(d);
                     if (log[key]) streak++;
-                    else if (d.getDay() !== 0) break;
+                    else if (slot !== 'def_descanso' && slot !== this.POSTPONED) break;
                     d.setDate(d.getDate() - 1);
                 }
                 return streak;
@@ -4416,7 +4709,7 @@
 
             markPastDone(key) {
                 const date = new Date(key + 'T12:00:00');
-                const program = this.programs.find(p => p.id === this.getWeekdayProgramId(date.getDay()));
+                const program = this.programs.find(p => p.id === this.getProgramIdForDate(date));
                 this.markDayDone(key, program);
             }
 
@@ -4436,25 +4729,33 @@
                 const ddmm = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
                 const labels = {
                     done: '✅ Concluído', today: '🔵 Hoje', missed: '⏳ Pendente',
-                    upcoming: '⬜ A fazer', rest: '😴 Descanso', before: '— Antes do plano'
+                    upcoming: '⬜ A fazer', rest: '😴 Descanso', before: '— Antes do plano',
+                    postponed: '⏭️ Adiado'
                 };
 
                 let doneCount = 0;
-                const rows = days.map(d => {
+                const slots = this.getWeekSlots(days[0]);
+                const totalWorkouts = slots.filter(id => id !== 'def_descanso' && id !== this.POSTPONED).length || 6;
+                const rows = days.map((d, i) => {
                     const key = this.dateKey(d);
                     const entry = log[key];
-                    const program = this.programs.find(p => p.id === this.getWeekdayProgramId(d.getDay()));
-                    const isSunday = d.getDay() === 0;
+                    const slot = slots[i];
+                    const isPostponed = slot === this.POSTPONED;
+                    const isRest = slot === 'def_descanso';
+                    // Dia adiado mostra o treino que foi empurrado para o dia seguinte
+                    const program = this.programs.find(p => p.id === (isPostponed ? slots[i + 1] : slot));
                     let status;
                     if (entry) status = 'done';
-                    else if (isSunday) status = 'rest';
+                    else if (isPostponed) status = 'postponed';
+                    else if (isRest) status = 'rest';
                     else if (key === todayKey) status = 'today';
                     else if (key > todayKey) status = 'upcoming';
                     else if (key < startKey) status = 'before';
                     else status = 'missed';
-                    if (entry && !isSunday) doneCount++;
+                    if (entry && !isRest && !isPostponed) doneCount++;
 
-                    const workout = this.splitProgramName(entry ? entry.nome_treino : (program ? program.name : ''))[1] || '—';
+                    let workout = this.splitProgramName(entry ? entry.nome_treino : (program ? program.name : ''))[1] || '—';
+                    if (status === 'postponed') workout += ' → dia seguinte';
                     let action = '';
                     if (status === 'done') {
                         action = `${ddmm(d)} • ${entry.hora_conclusao}${entry.duracao_min ? ` · ${entry.duracao_min} min` : ''}`;
@@ -4478,7 +4779,7 @@
                     `;
                 }).join('');
 
-                const pct = Math.round((doneCount / 6) * 100);
+                const pct = Math.min(100, Math.round((doneCount / totalWorkouts) * 100));
                 const rangeLabel = offset === 0 ? 'Esta semana' : offset === -1 ? 'Semana passada' : `${-offset} semanas atrás`;
 
                 return `
@@ -4491,13 +4792,13 @@
                     </div>
                     <div class="week-range">${rangeLabel} · ${ddmm(days[0])} a ${ddmm(days[6])}</div>
                     <div class="week-progress-label">
-                        <span><strong>${doneCount} de 6</strong> treinos concluídos</span>
+                        <span><strong>${doneCount} de ${totalWorkouts}</strong> treinos concluídos</span>
                         <strong>${pct}%</strong>
                     </div>
-                    <div class="week-progress" role="progressbar" aria-label="Treinos concluídos na semana" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${doneCount}">
+                    <div class="week-progress" role="progressbar" aria-label="Treinos concluídos na semana" aria-valuemin="0" aria-valuemax="${totalWorkouts}" aria-valuenow="${doneCount}">
                         <div class="week-progress-fill" style="width: ${pct}%"></div>
                     </div>
-                    ${doneCount >= 6 ? '<div class="week-perfect">Semana perfeita 🏆</div>' : ''}
+                    ${doneCount >= totalWorkouts ? '<div class="week-perfect">Semana perfeita 🏆</div>' : ''}
                     <div class="week-list">
                         <div class="week-table-head"><span>Dia</span><span>Treino</span><span>Status</span><span>Concluído em</span></div>
                         ${rows}
@@ -4804,7 +5105,7 @@
             }
 
             getCycleWeek() {
-                const cycleDay = Math.min(Math.max(this.getDaysSinceStart() + 1, 1), 40);
+                const cycleDay = this.getCycleDay();
                 return Math.min(Math.floor((cycleDay - 1) / 7) + 1, 6);
             }
 
